@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SEO_PAGES, getSiteUrl } from "@/lib/site-data";
+import { BLOG_POSTS, SEO_PAGES, getSiteUrl } from "@/lib/site-data";
 
 export const revalidate = 3600;
 
@@ -35,7 +35,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: page.priority === "P1" ? 0.9 : page.priority === "P2" ? 0.8 : 0.76,
   }));
 
-  const allRoutes = [...baseRoutes, ...pageRoutes];
+  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
+    url: `${siteUrl}/blog/${post.pageSlug.replace(/^\/+/, "").replace(/^blog\//, "")}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  const allRoutes = [...baseRoutes, ...pageRoutes, ...blogRoutes];
   const deduped = new Map<string, MetadataRoute.Sitemap[number]>();
 
   for (const route of allRoutes) {
