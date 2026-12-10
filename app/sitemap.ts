@@ -1,28 +1,28 @@
 import type { MetadataRoute } from "next";
-import { SEO_PAGES, getSiteUrl } from "@/lib/site-data";
+import { SEO_PAGES, getSitemapLastModified, normalizedSiteUrl } from "@/lib/site-data";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = getSiteUrl().replace(/\/+$/, "").replace(/\.ca(?=\/|$)/, ".com");
-  const now = new Date();
+  const siteUrl = normalizedSiteUrl();
+  const lastModified = getSitemapLastModified();
 
   const baseRoutes: MetadataRoute.Sitemap = [
     {
       url: `${siteUrl}/`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${siteUrl}/services`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly",
       priority: 0.95,
     },
     {
       url: `${siteUrl}/blog`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const pageRoutes: MetadataRoute.Sitemap = SEO_PAGES.map((page) => ({
     url: `${siteUrl}${page.pageSlug}`,
-    lastModified: now,
+    lastModified,
     changeFrequency: "weekly" as const,
     priority: page.priority === "P1" ? 0.9 : page.priority === "P2" ? 0.8 : 0.76,
   }));

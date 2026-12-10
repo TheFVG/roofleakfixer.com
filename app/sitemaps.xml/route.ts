@@ -1,6 +1,6 @@
-import { SEO_PAGES, getSiteUrl } from "@/lib/site-data";
+import { SEO_PAGES, getSitemapLastModifiedIso, normalizedSiteUrl } from "@/lib/site-data";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 function escapeXml(value: string) {
   return value
@@ -12,8 +12,8 @@ function escapeXml(value: string) {
 }
 
 export function GET() {
-  const siteUrl = getSiteUrl().replace(/\/+$/, "").replace(/\.ca(?=\/|$)/, ".com");
-  const nowIso = new Date().toISOString();
+  const siteUrl = normalizedSiteUrl();
+  const lastmod = getSitemapLastModifiedIso();
 
   const urls = new Set<string>([
     `${siteUrl}/`,
@@ -26,7 +26,7 @@ export function GET() {
     .map(
       (url) => `  <url>
     <loc>${escapeXml(url)}</loc>
-    <lastmod>${nowIso}</lastmod>
+    <lastmod>${lastmod}</lastmod>
   </url>`,
     )
     .join("\n");

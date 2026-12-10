@@ -9,7 +9,9 @@ RUN npm ci
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+ARG NEXT_PUBLIC_SITEMAP_LASTMOD
+RUN LASTMOD="${NEXT_PUBLIC_SITEMAP_LASTMOD:-$(date -u +%Y-%m-%dT%H:%M:%S.000Z)}" \
+  && NEXT_PUBLIC_SITEMAP_LASTMOD="$LASTMOD" npm run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -22,6 +24,7 @@ RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+RUN chown -R nextjs:nodejs /app
 
 USER nextjs
 EXPOSE 3000

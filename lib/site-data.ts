@@ -1240,6 +1240,26 @@ export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL;
 }
 
+export function normalizedSiteUrl() {
+  return getSiteUrl().replace(/\/+$/, "").replace(/\.ca(?=\/|$)/, ".com");
+}
+
+/** Set at image build via NEXT_PUBLIC_SITEMAP_LASTMOD for byte-stable /sitemap.xml */
+export function getSitemapLastModified(): Date {
+  const raw = process.env.NEXT_PUBLIC_SITEMAP_LASTMOD;
+  if (raw) {
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed;
+    }
+  }
+  return new Date("2026-06-24T08:54:14.245Z");
+}
+
+export function getSitemapLastModifiedIso(): string {
+  return getSitemapLastModified().toISOString();
+}
+
 export function absoluteUrl(path: string) {
   return `${getSiteUrl()}${path}`;
 }
